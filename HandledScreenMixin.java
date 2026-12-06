@@ -12,15 +12,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Blockiert Q ueber einem Slot im Inventar. Linksklick-Ziehen aus dem Fenster
  * (slot == null) bleibt erlaubt.
- * Die volle Methodensignatur ist noetig, weil es in 1.21.11 mehrere Methoden
- * namens onMouseClick gibt.
+ *
+ * In HandledScreen gibt es zwei Methoden namens onMouseClick (eine nimmt nur einen
+ * Klick, die andere Slot/SlotActionType). Deshalb wird hier der feste Intermediary-Name
+ * method_2383 mit voller Signatur verwendet. Das funktioniert im normalen Spiel,
+ * nicht aber in der Entwicklungsumgebung (runClient).
+ * require = 0: falls die Methode nicht gefunden wird, stuerzt das Spiel nicht ab.
  */
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenMixin {
 	@Inject(
-		method = "onMouseClick(Lnet/minecraft/screen/slot/Slot;IILnet/minecraft/screen/slot/SlotActionType;)V",
+		method = "method_2383(Lnet/minecraft/class_1735;IILnet/minecraft/class_1713;)V",
 		at = @At("HEAD"),
-		cancellable = true
+		cancellable = true,
+		require = 0
 	)
 	private void bodostweaks$blockThrow(Slot slot, int slotId, int button, SlotActionType actionType, CallbackInfo ci) {
 		if (actionType == SlotActionType.THROW && slot != null && DropGuard.shouldBlock(slot.getStack())) {
