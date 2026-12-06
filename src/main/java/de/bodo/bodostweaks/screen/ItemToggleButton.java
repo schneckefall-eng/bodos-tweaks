@@ -5,19 +5,23 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 import java.util.function.Consumer;
 
-/** Ein Feld im Item-Raster. Zeigt ein Item, rot markiert = gesperrt. Wird wiederverwendet. */
+/**
+ * Ein Feld im Item-Raster. Zeigt ein Item, rot markiert = gesperrt. Wird wiederverwendet.
+ * Achtung: In ButtonWidget gibt es einen inneren Typ namens "Text", deshalb wird
+ * net.minecraft.text.Text hier immer voll ausgeschrieben.
+ */
 public class ItemToggleButton extends ButtonWidget {
 	private ItemStack stack = ItemStack.EMPTY;
 	private Identifier id;
 
 	public ItemToggleButton(int x, int y, int size, Consumer<ItemToggleButton> onToggle) {
-		super(x, y, size, size, Text.empty(), button -> onToggle.accept((ItemToggleButton) button), DEFAULT_NARRATION_SUPPLIER);
+		super(x, y, size, size, net.minecraft.text.Text.empty(),
+			button -> onToggle.accept((ItemToggleButton) button), DEFAULT_NARRATION_SUPPLIER);
 	}
 
 	public void setEntry(ItemStack stack, Identifier id) {
@@ -41,19 +45,19 @@ public class ItemToggleButton extends ButtonWidget {
 	public void refreshTooltip() {
 		if (id == null) return;
 		boolean blocked = ModConfig.INSTANCE.isBlocked(id);
-		Text status = Text.translatable(blocked ? "bodostweaks.tooltip.blocked" : "bodostweaks.tooltip.free")
+		net.minecraft.text.Text status = net.minecraft.text.Text
+			.translatable(blocked ? "bodostweaks.tooltip.blocked" : "bodostweaks.tooltip.free")
 			.formatted(blocked ? Formatting.RED : Formatting.GREEN);
-		Text tooltip = Text.empty()
+		net.minecraft.text.Text tooltip = net.minecraft.text.Text.empty()
 			.append(stack.getName())
-			.append(Text.literal("\n" + id).formatted(Formatting.GRAY))
-			.append(Text.literal("\n"))
+			.append(net.minecraft.text.Text.literal("\n" + id).formatted(Formatting.GRAY))
+			.append(net.minecraft.text.Text.literal("\n"))
 			.append(status);
 		this.setTooltip(Tooltip.of(tooltip));
 	}
 
 	@Override
-	public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-		super.renderWidget(context, mouseX, mouseY, deltaTicks);
+	public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
 		if (id == null) return;
 
 		int x = getX();
@@ -62,12 +66,11 @@ public class ItemToggleButton extends ButtonWidget {
 		int h = getHeight();
 		boolean blocked = ModConfig.INSTANCE.isBlocked(id);
 
-		if (blocked) {
-			context.fill(x, y, x + w, y + h, 0x80FF2020);
-		}
+		context.fill(x, y, x + w, y + h, blocked ? 0x80FF2020 : 0x30FFFFFF);
 		context.drawItem(stack, x + (w - 16) / 2, y + (h - 16) / 2);
-		if (blocked) {
-			int c = 0xFFFF3030;
+
+		int c = blocked ? 0xFFFF3030 : (this.isHovered() ? 0xFFFFFFFF : 0);
+		if (c != 0) {
 			context.fill(x, y, x + w, y + 1, c);
 			context.fill(x, y + h - 1, x + w, y + h, c);
 			context.fill(x, y, x + 1, y + h, c);
